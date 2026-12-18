@@ -1,0 +1,15 @@
+services:
+  veritas-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: "VERITAS X"
+      ENVIRONMENT: "development"
+      DATABASE_URL: "sqlite:////data/veritas_x.db"
+      API_KEY: "${API_KEY:-local-development-key}"
+      HIGH_VALUE_THRESHOLD: "${HIGH_VALUE_THRESHOLD:-50000}"
+    volumes:
+      - veritas-data:/data
+volumes:
+  veritas-data:
