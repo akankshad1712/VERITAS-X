@@ -1,4 +1,3 @@
-from datetime import datetime, timezone
 from app.db.session import SessionLocal
 from app.services.audit import append_event, verify_chain
 

@@ -38,11 +38,7 @@ def append_event(
     payload: dict,
 ) -> AuditEvent:
     """Append an event to the hash-linked audit chain."""
-    previous = db.scalar(
-        select(AuditEvent)
-        .order_by(AuditEvent.id.desc())
-        .limit(1)
-    )
+    previous = db.scalar(select(AuditEvent).order_by(AuditEvent.id.desc()).limit(1))
 
     previous_hash = previous.event_hash if previous else GENESIS_HASH
     created_at = datetime.now(timezone.utc)
@@ -56,9 +52,7 @@ def append_event(
         "created_at": _timestamp_iso(created_at),
     }
 
-    event_hash = hashlib.sha256(
-        _canonical(body).encode("utf-8")
-    ).hexdigest()
+    event_hash = hashlib.sha256(_canonical(body).encode("utf-8")).hexdigest()
 
     event = AuditEvent(
         event_type=event_type,
@@ -78,9 +72,7 @@ def append_event(
 
 def verify_chain(db: Session) -> dict:
     """Verify event hashes and the links between consecutive events."""
-    events = db.scalars(
-        select(AuditEvent).order_by(AuditEvent.id.asc())
-    ).all()
+    events = db.scalars(select(AuditEvent).order_by(AuditEvent.id.asc())).all()
 
     expected_previous = GENESIS_HASH
 
@@ -94,14 +86,9 @@ def verify_chain(db: Session) -> dict:
             "created_at": _timestamp_iso(event.created_at),
         }
 
-        calculated = hashlib.sha256(
-            _canonical(body).encode("utf-8")
-        ).hexdigest()
+        calculated = hashlib.sha256(_canonical(body).encode("utf-8")).hexdigest()
 
-        if (
-            event.previous_hash != expected_previous
-            or event.event_hash != calculated
-        ):
+        if event.previous_hash != expected_previous or event.event_hash != calculated:
             return {
                 "valid": False,
                 "checked_events": len(events),

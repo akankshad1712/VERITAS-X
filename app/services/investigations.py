@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -19,9 +20,7 @@ def create_cases_for_unassigned_alerts(db: Session) -> int:
     alerts = db.scalars(select(Alert).order_by(Alert.id.asc())).all()
     created = 0
     for alert in alerts:
-        exists = db.scalar(
-            select(InvestigationCase).where(InvestigationCase.alert_id == alert.id)
-        )
+        exists = db.scalar(select(InvestigationCase).where(InvestigationCase.alert_id == alert.id))
         if not exists:
             case = InvestigationCase(alert_id=alert.id)
             db.add(case)
@@ -32,8 +31,9 @@ def create_cases_for_unassigned_alerts(db: Session) -> int:
     return created
 
 
-def update_case(db: Session, case_id: int, status: str, owner: str | None,
-                resolution_note: str | None) -> InvestigationCase:
+def update_case(
+    db: Session, case_id: int, status: str, owner: str | None, resolution_note: str | None
+) -> InvestigationCase:
     case = db.get(InvestigationCase, case_id)
     if not case:
         raise LookupError("case not found")
@@ -47,8 +47,9 @@ def update_case(db: Session, case_id: int, status: str, owner: str | None,
     if resolution_note is not None:
         case.resolution_note = resolution_note
     case.updated_at = datetime.now(timezone.utc)
-    append_event(db, "CASE_UPDATED", "case", case.id,
-                 {"from": old_status, "to": status, "owner": case.owner})
+    append_event(
+        db, "CASE_UPDATED", "case", case.id, {"from": old_status, "to": status, "owner": case.owner}
+    )
     db.commit()
     db.refresh(case)
     return case

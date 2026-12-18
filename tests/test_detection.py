@@ -1,14 +1,10 @@
-
 import numpy as np
 
 from app.ml import anomaly
 
 
 def test_ml_returns_empty_for_small_sample():
-    rows = [
-        {"id": i, "amount": float(i), "merchant_frequency": 1}
-        for i in range(7)
-    ]
+    rows = [{"id": i, "amount": float(i), "merchant_frequency": 1} for i in range(7)]
     assert anomaly.anomaly_scores(rows) == {}
 
 
@@ -46,10 +42,7 @@ def test_ml_constant_decision_scores(monkeypatch):
         ConstantIsolationForest,
     )
 
-    rows = [
-        {"id": i, "amount": float(i), "merchant_frequency": 1}
-        for i in range(8)
-    ]
+    rows = [{"id": i, "amount": float(i), "merchant_frequency": 1} for i in range(8)]
 
     scores = anomaly.anomaly_scores(rows)
 

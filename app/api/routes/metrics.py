@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Response
 from sqlalchemy import func, select
+
 from app.api.deps import Authenticated, DbSession
 from app.models.entities import Alert, Transaction
 

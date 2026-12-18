@@ -1,9 +1,5 @@
-
 from datetime import datetime, timezone
 from io import BytesIO
-
-from app.db.session import SessionLocal
-from app.models.entities import Alert, InvestigationCase, Transaction
 
 HEADERS = {"X-API-Key": "test-key"}
 
@@ -164,7 +160,6 @@ def test_bulk_csv_reports_invalid_rows(client):
     assert response.json()["rejected_count"] == 1
 
 
-
 def test_detection_alert_and_case_workflow(client):
     assert ingest(client).status_code == 201
 
@@ -199,6 +194,7 @@ def test_detection_alert_and_case_workflow(client):
     )
     assert update.status_code == 200
     assert update.json()["status"] == "ASSIGNED"
+
 
 def test_case_not_found(client):
     response = client.patch(

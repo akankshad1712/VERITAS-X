@@ -1,4 +1,5 @@
 from fastapi import APIRouter
+
 from app.api.deps import Authenticated, DbSession
 from app.services.detection import run_detection
 from app.services.investigations import create_cases_for_unassigned_alerts

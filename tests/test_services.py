@@ -1,12 +1,10 @@
-
 from datetime import datetime, timezone
 
 import pytest
 from sqlalchemy.exc import IntegrityError
 
 from app.db.session import SessionLocal
-from app.ml import anomaly
-from app.models.entities import AuditEvent, Transaction
+from app.models.entities import Transaction
 from app.schemas.transaction import TransactionCreate
 from app.services import audit, detection, ingestion
 from app.services.ingestion import (
@@ -42,6 +40,7 @@ def transaction_data(external_id="TX-TEST", **overrides):
 # ---------------------------------------------------------
 # INGESTION SERVICE
 # ---------------------------------------------------------
+
 
 def test_ingestion_rejects_existing_transaction(db):
     data = transaction_data()
@@ -86,6 +85,7 @@ def test_ingestion_rolls_back_on_unexpected_error(db, monkeypatch):
 # AUDIT SERVICE
 # ---------------------------------------------------------
 
+
 def test_empty_audit_chain_is_valid(db):
     result = audit.verify_chain(db)
 
@@ -110,9 +110,7 @@ def test_multiple_audit_events_verify(db):
 
 
 def test_audit_detects_payload_tampering(db):
-    event = audit.append_event(
-        db, "PAYLOAD_TEST", "test", "1", {"amount": 100}
-    )
+    event = audit.append_event(db, "PAYLOAD_TEST", "test", "1", {"amount": 100})
     db.commit()
 
     event.payload = {"amount": 999999}
@@ -126,9 +124,7 @@ def test_audit_detects_payload_tampering(db):
 
 def test_audit_detects_broken_hash_link(db):
     audit.append_event(db, "FIRST", "test", "1", {"value": 1})
-    second = audit.append_event(
-        db, "SECOND", "test", "2", {"value": 2}
-    )
+    second = audit.append_event(db, "SECOND", "test", "2", {"value": 2})
     db.commit()
 
     second.previous_hash = "f" * 64
@@ -143,6 +139,7 @@ def test_audit_detects_broken_hash_link(db):
 # ---------------------------------------------------------
 # DETECTION SERVICE
 # ---------------------------------------------------------
+
 
 def add_transaction(
     db,
@@ -219,9 +216,7 @@ def test_detection_covers_risk_rules_and_severity(db, monkeypatch):
     assert result["alerts_created"] == 13
     assert len(result["alert_ids"]) == 13
 
-    alerts = db.query(
-        __import__("app.models.entities", fromlist=["Alert"]).Alert
-    ).all()
+    alerts = db.query(__import__("app.models.entities", fromlist=["Alert"]).Alert).all()
 
     severities = {alert.severity for alert in alerts}
 
@@ -229,11 +224,7 @@ def test_detection_covers_risk_rules_and_severity(db, monkeypatch):
     assert "HIGH" in severities
     assert "CRITICAL" in severities
 
-    reason_codes = {
-        reason
-        for alert in alerts
-        for reason in alert.reason_codes
-    }
+    reason_codes = {reason for alert in alerts for reason in alert.reason_codes}
 
     assert "HIGH_VALUE" in reason_codes
     assert "REPEATED_TRANSACTION_PATTERN" in reason_codes
@@ -249,14 +240,11 @@ def test_detection_with_no_transactions(db):
     assert result["alert_ids"] == []
 
 
-
 def test_update_case_without_optional_fields(db):
     from app.models.entities import Alert, InvestigationCase
     from app.services.investigations import update_case
 
-    transaction = add_transaction(
-        db, "CASE-OPTIONAL-001", 100, "MERCHANT-CASE", "CUSTOMER-CASE"
-    )
+    transaction = add_transaction(db, "CASE-OPTIONAL-001", 100, "MERCHANT-CASE", "CUSTOMER-CASE")
     db.flush()
 
     alert = Alert(

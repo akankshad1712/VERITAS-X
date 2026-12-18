@@ -1,9 +1,10 @@
 from fastapi import FastAPI
+
+from app.api.routes import alerts, audit, cases, detection, health, metrics, transactions
 from app.core.config import settings
 from app.db.base import Base
 from app.db.session import engine
 from app.models import entities  # noqa: F401
-from app.api.routes import alerts, audit, cases, detection, health, metrics, transactions
 
 Base.metadata.create_all(bind=engine)
 

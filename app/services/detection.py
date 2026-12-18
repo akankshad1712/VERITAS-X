@@ -1,4 +1,5 @@
 from collections import Counter
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -12,8 +13,7 @@ def run_detection(db: Session) -> dict:
     transactions = db.scalars(select(Transaction).order_by(Transaction.id.asc())).all()
     merchant_counts = Counter(t.merchant_id for t in transactions)
     fingerprints = Counter(
-        (t.customer_id, t.merchant_id, round(t.amount, 2), t.currency)
-        for t in transactions
+        (t.customer_id, t.merchant_id, round(t.amount, 2), t.currency) for t in transactions
     )
     feature_rows = [
         {"id": t.id, "amount": t.amount, "merchant_frequency": merchant_counts[t.merchant_id]}
@@ -48,9 +48,16 @@ def run_detection(db: Session) -> dict:
         db.add(alert)
         db.flush()
         append_event(
-            db, "ALERT_CREATED", "alert", alert.id,
-            {"transaction_id": t.id, "risk_score": alert.risk_score,
-             "severity": severity, "reason_codes": reasons},
+            db,
+            "ALERT_CREATED",
+            "alert",
+            alert.id,
+            {
+                "transaction_id": t.id,
+                "risk_score": alert.risk_score,
+                "severity": severity,
+                "reason_codes": reasons,
+            },
         )
         created.append(alert.id)
 

@@ -12,9 +12,7 @@ class DuplicateTransactionError(ValueError):
 
 
 def create_transaction(db: Session, data: TransactionCreate) -> Transaction:
-    existing = db.scalar(
-        select(Transaction).where(Transaction.external_id == data.external_id)
-    )
+    existing = db.scalar(select(Transaction).where(Transaction.external_id == data.external_id))
     if existing:
         raise DuplicateTransactionError(f"external_id already exists: {data.external_id}")
 
@@ -27,8 +25,11 @@ def create_transaction(db: Session, data: TransactionCreate) -> Transaction:
             "TRANSACTION_INGESTED",
             "transaction",
             transaction.id,
-            {"external_id": transaction.external_id, "amount": transaction.amount,
-             "currency": transaction.currency},
+            {
+                "external_id": transaction.external_id,
+                "amount": transaction.amount,
+                "currency": transaction.currency,
+            },
         )
         db.commit()
         db.refresh(transaction)

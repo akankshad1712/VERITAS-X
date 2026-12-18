@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import select
+
 from app.api.deps import Authenticated, DbSession
 from app.models.entities import InvestigationCase
 from app.schemas.transaction import CaseUpdate
@@ -17,8 +18,13 @@ def sync_cases(db: DbSession, _: Authenticated):
 def list_cases(db: DbSession, _: Authenticated):
     rows = db.scalars(select(InvestigationCase).order_by(InvestigationCase.id.desc())).all()
     return [
-        {"id": c.id, "alert_id": c.alert_id, "owner": c.owner, "status": c.status,
-         "resolution_note": c.resolution_note}
+        {
+            "id": c.id,
+            "alert_id": c.alert_id,
+            "owner": c.owner,
+            "status": c.status,
+            "resolution_note": c.resolution_note,
+        }
         for c in rows
     ]
 

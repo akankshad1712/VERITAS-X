@@ -14,9 +14,7 @@ def anomaly_scores(rows: list[dict]) -> dict[int, float]:
         [[float(r["amount"]), float(r["merchant_frequency"])] for r in rows],
         dtype=float,
     )
-    model = IsolationForest(
-        n_estimators=150, contamination="auto", random_state=42
-    )
+    model = IsolationForest(n_estimators=150, contamination="auto", random_state=42)
     model.fit(matrix)
     raw = model.decision_function(matrix)
     low, high = float(raw.min()), float(raw.max())
@@ -24,4 +22,4 @@ def anomaly_scores(rows: list[dict]) -> dict[int, float]:
         normalized = np.zeros(len(raw))
     else:
         normalized = 1.0 - ((raw - low) / (high - low))
-    return {int(row["id"]): float(score) for row, score in zip(rows, normalized)}
+    return {int(row["id"]): float(score) for row, score in zip(rows, normalized, strict=True)}

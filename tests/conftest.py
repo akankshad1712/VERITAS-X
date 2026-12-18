@@ -11,9 +11,9 @@ os.close(_fd)
 os.environ["DATABASE_URL"] = f"sqlite:///{_path}"
 os.environ["API_KEY"] = "test-key"
 
-from app.main import app  # noqa: E402
 from app.db.base import Base  # noqa: E402
 from app.db.session import engine  # noqa: E402
+from app.main import app  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

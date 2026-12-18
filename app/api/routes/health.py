@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 from sqlalchemy import text
+
 from app.api.deps import DbSession
 
 router = APIRouter(tags=["health"])
